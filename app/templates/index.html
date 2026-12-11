@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Based Question Paper Generator | NIET DCE0101</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #8b5cf6;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-blue { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+    .badge-green { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-yellow { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-red { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .badge-purple { background: rgba(139,92,246,0.18); color: #a78bfa; border: 1px solid rgba(139,92,246,0.35); }
+
+    main { max-width: 1200px; margin: 24px auto; padding: 0 18px 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #e2e8f0; }
+    .card h3 { font-size: 0.95rem; margin-bottom: 10px; color: #cbd5e1; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    button {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #042f2e; }
+    .btn-warning { background: var(--warning); color: #451a03; }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--primary); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .alert-success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .alert-info { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 16px; }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .option-item input[type="radio"] { width: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>AI-Based Question Paper Generator</h1>
+      <p>NIET, Greater Noida • DCE0101 Digital Electronics &amp; IoT Systems • Team B11 • SDG 4 &amp; 9</p>
+    </div>
+    <div id="user-bar" class="hidden" style="display:flex;align-items:center;gap:10px;">
+      <span id="user-badge" class="badge badge-blue"></span>
+      <span id="user-name" style="font-size:0.88rem;font-weight:600;"></span>
+      <button class="btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="global-alert" class="alert"></div>
+
+    <!-- AUTH VIEW -->
+    <section id="auth-view" class="grid-2">
+      <div class="card">
+        <h2>Sign In</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+          Use your NIET account or try the seeded demo accounts below.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="btn-ghost btn-sm" onclick="fillDemo('teacher@niet.edu','teacher123')">Demo Teacher</button>
+          <button type="button" class="btn-ghost btn-sm" onclick="fillDemo('ayan@niet.edu','student123')">Demo Student (Ayan)</button>
+        </div>
+        <form onsubmit="handleLogin(event)">
+          <label>Email</label>
+          <input id="login-email" type="email" required placeholder="teacher@niet.edu" />
+          <label>Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••" />
+          <button type="submit" class="btn-primary mt-3" style="width:100%;">Login</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Register New Account</h2>
+        <form onsubmit="handleRegister(event)">
+          <label>Full Name</label>
+          <input id="reg-name" type="text" required placeholder="e.g. Ayushi" />
+          <label>Email</label>
+          <input id="reg-email" type="email" required placeholder="ayushi@niet.edu" />
+          <label>Role</label>
+          <select id="reg-role">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+          <label>Password</label>
+          <input id="reg-password" type="password" required minlength="4" />
+          <button type="submit" class="btn-ghost mt-3" style="width:100%;">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TEACHER VIEW -->
+    <section id="teacher-view" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTeacherTab('bank', this)">1. Question Bank</button>
+        <button class="tab-btn" onclick="switchTeacherTab('generate', this)">2. Generate Paper</button>
+        <button class="tab-btn" onclick="switchTeacherTab('papers', this)">3. Review &amp; Schedule</button>
+        <button class="tab-btn" onclick="switchTeacherTab('logic', this)">4. M1/M2 Logic Inspector</button>
+        <button class="tab-btn" onclick="switchTeacherTab('results', this)">5. Student Results</button>
+      </div>
+
+      <!-- TAB 1: QUESTION BANK -->
+      <div id="tab-bank" class="teacher-tab">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add Question Manually</h2>
+            <form onsubmit="handleCreateQuestion(event)">
+              <div class="grid-2">
+                <div>
+                  <label>Subject</label>
+                  <input id="q-subject" value="Digital Electronics and IoT Systems" required />
+                </div>
+                <div>
+                  <label>Topic</label>
+                  <input id="q-topic" value="Number Systems & Boolean Logic" required />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label>Marks</label>
+                  <input id="q-marks" type="number" min="1" max="50" value="5" required />
+                </div>
+                <div>
+                  <label>Difficulty</label>
+                  <select id="q-difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+              </div>
+              <label>Question Text</label>
+              <textarea id="q-text" rows="2" required placeholder="Enter the question..."></textarea>
+              <label>Options (comma-separated, for MCQ)</label>
+              <input id="q-options" placeholder="Option A, Option B, Option C, Option D" />
+              <label>Correct Answer</label>
+              <input id="q-answer" required placeholder="Must match one option or exact text" />
+              <button type="submit" class="btn-primary mt-3">Save to Question Bank</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>AI-Assisted Question Generator</h2>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">
+              Uses Gemini AI when <code>GEMINI_API_KEY</code> is configured, with built-in DCE0101 curated fallback.
+            </p>
+            <form onsubmit="handleAIGenerate(event)">
+              <label>Subject</label>
+              <input id="ai-subject" value="Digital Electronics and IoT Systems" required />
+              <label>Topic</label>
+              <input id="ai-topic" value="Combinational Logic Circuits" required />
+              <div class="grid-3">
+                <div>
+                  <label>Difficulty</label>
+                  <select id="ai-difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Marks Each</label>
+                  <input id="ai-marks" type="number" min="1" max="20" value="5" required />
+                </div>
+                <div>
+                  <label>Count</label>
+                  <input id="ai-count" type="number" min="1" max="5" value="2" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-success mt-3">Generate &amp; Add Questions</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <h2>Question Bank (<span id="q-count">0</span>)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="filter-difficulty" onchange="loadQuestions()" style="width:auto;">
+                <option value="all">All Difficulties</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <button class="btn-ghost btn-sm" onclick="loadQuestions()">Refresh</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Topic</th>
+                  <th>Diff</th>
+                  <th>Marks</th>
+                  <th>Question</th>
+                  <th>Active</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="questions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GENERATE PAPER -->
+      <div id="tab-generate" class="teacher-tab hidden">
+        <div class="card">
+          <h2>Generate Balanced Question Paper (Flowchart 4)</h2>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+            Selects non-duplicate active questions matching exact total marks and difficulty distribution.
+            Reports an error if the bank lacks sufficient marks.
+          </p>
+          <form onsubmit="handleGeneratePaper(event)">
+            <div class="grid-2">
+              <div>
+                <label>Paper Title</label>
+                <input id="gen-title" value="DCE0101 Unit Assessment" required />
+              </div>
+              <div>
+                <label>Subject</label>
+                <input id="gen-subject" value="Digital Electronics and IoT Systems" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label>Topics (comma-separated, leave blank for all)</label>
+                <input id="gen-topics" placeholder="e.g. Number Systems & Boolean Logic, Combinational Logic Circuits" />
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label>Total Marks</label>
+                  <input id="gen-marks" type="number" min="1" max="500" value="20" required />
+                </div>
+                <div>
+                  <label>No. of Questions (optional)</label>
+                  <input id="gen-numq" type="number" min="1" max="100" placeholder="Auto" />
+                </div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label>Easy (%)</label>
+                <input id="gen-easy" type="number" min="0" max="100" value="40" />
+              </div>
+              <div>
+                <label>Medium (%)</label>
+                <input id="gen-medium" type="number" min="0" max="100" value="40" />
+              </div>
+              <div>
+                <label>Hard (%)</label>
+                <input id="gen-hard" type="number" min="0" max="100" value="20" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary mt-3">Generate Draft Paper</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: PAPERS & SCHEDULING -->
+      <div id="tab-papers" class="teacher-tab hidden">
+        <div id="papers-list"></div>
+      </div>
+
+      <!-- TAB 4: LOGIC INSPECTOR -->
+      <div id="tab-logic" class="teacher-tab hidden">
+        <div class="card">
+          <h2>Module 1 &amp; 2: Boolean Eligibility Truth Table</h2>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+            Combinational rule: <code>eligible = is_active ∧ matches_subject ∧ matches_topic ∧ matches_difficulty ∧ not_duplicate</code>
+          </p>
+          <div class="grid-3">
+            <div>
+              <label>Topic Filter</label>
+              <input id="insp-topic" placeholder="Leave blank for all" />
+            </div>
+            <div>
+              <label>Simulated Selected IDs (comma-sep)</label>
+              <input id="insp-selected" placeholder="e.g. 1, 2" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn-primary" onclick="runLogicInspector()">Evaluate Truth Table</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Topic</th>
+                  <th>Marks</th>
+                  <th>Active</th>
+                  <th>Subject</th>
+                  <th>Topic</th>
+                  <th>Diff</th>
+                  <th>No Dup</th>
+                  <th>ELIGIBLE</th>
+                </tr>
+              </thead>
+              <tbody id="logic-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: RESULTS -->
+      <div id="tab-results" class="teacher-tab hidden">
+        <div class="card">
+          <div class="flex-between">
+            <h2>Student Submissions &amp; Results</h2>
+            <button class="btn-ghost btn-sm" onclick="loadResults()">Refresh</button>
+          </div>
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Email</th>
+                  <th>Assessment</th>
+                  <th>Score</th>
+                  <th>Submitted At</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-results-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT VIEW -->
+    <section id="student-view" class="hidden">
+      <div id="student-tests-panel" class="card">
+        <div class="flex-between">
+          <h2>Scheduled Assessments</h2>
+          <button class="btn-ghost btn-sm" onclick="loadStudentTests()">Refresh</button>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">
+          Access is controlled by Module 2 combinational logic: tests open only between the scheduled start and end times.
+        </p>
+        <div id="student-tests-list"></div>
+      </div>
+
+      <div id="student-attempt-panel" class="card hidden">
+        <div class="flex-between">
+          <div>
+            <h2 id="attempt-title"></h2>
+            <p id="attempt-meta" style="font-size:0.82rem;color:var(--muted);"></p>
+          </div>
+          <button class="btn-ghost btn-sm" onclick="closeAttempt()">Back to List</button>
+        </div>
+        <form id="attempt-form" onsubmit="handleSubmitTest(event)" class="mt-3"></form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentUser = null;
+    let activePaperId = null;
+
+    function showAlert(msg, type = "info") {
+      const el = document.getElementById("global-alert");
+      el.className = `alert show alert-${type}`;
+      el.textContent = msg;
+      setTimeout(() => { el.classList.remove("show"); }, 5000);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts,
+      });
+      if (res.headers.get("content-type")?.includes("application/pdf")) {
+        return res;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function fillDemo(email, password) {
+      document.getElementById("login-email").value = email;
+      document.getElementById("login-password").value = password;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      try {
+        const data = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("login-email").value,
+            password: document.getElementById("login-password").value,
+          }),
+        });
+        setUser(data.user);
+        showAlert(`Welcome back, ${data.user.name}!`, "success");
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      try {
+        const data = await api("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("reg-name").value,
+            email: document.getElementById("reg-email").value,
+            role: document.getElementById("reg-role").value,
+            password: document.getElementById("reg-password").value,
+          }),
+        });
+        setUser(data.user);
+        showAlert("Account created and signed in.", "success");
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function logout() {
+      await api("/api/auth/logout", { method: "POST" });
+      setUser(null);
+    }
+
+    function setUser(user) {
+      currentUser = user;
+      const authView = document.getElementById("auth-view");
+      const teacherView = document.getElementById("teacher-view");
+      const studentView = document.getElementById("student-view");
+      const userBar = document.getElementById("user-bar");
+
+      if (!user) {
+        authView.classList.remove("hidden");
+        teacherView.classList.add("hidden");
+        studentView.classList.add("hidden");
+        userBar.classList.add("hidden");
+        return;
+      }
+
+      authView.classList.add("hidden");
+      userBar.classList.remove("hidden");
+      document.getElementById("user-name").textContent = user.name;
+      const badge = document.getElementById("user-badge");
+      badge.textContent = user.role;
+      badge.className = `badge ${user.role === "teacher" ? "badge-purple" : "badge-green"}`;
+
+      if (user.role === "teacher") {
+        teacherView.classList.remove("hidden");
+        studentView.classList.add("hidden");
+        loadQuestions();
+        loadPapers();
+      } else {
+        studentView.classList.remove("hidden");
+        teacherView.classList.add("hidden");
+        loadStudentTests();
+      }
+    }
+
+    function switchTeacherTab(name, btn) {
+      document.querySelectorAll(".teacher-tab").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${name}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "papers") loadPapers();
+      if (name === "logic") runLogicInspector();
+      if (name === "results") loadResults();
+    }
+
+    async function loadQuestions() {
+      const diff = document.getElementById("filter-difficulty").value;
+      const data = await api(`/api/questions?difficulty=${encodeURIComponent(diff)}`);
+      document.getElementById("q-count").textContent = data.questions.length;
+      const tbody = document.getElementById("questions-tbody");
+      tbody.innerHTML = data.questions.map(q => `
+        <tr>
+          <td>#${q.question_id}</td>
+          <td>${escapeHtml(q.topic)}</td>
+          <td><span class="badge ${q.difficulty === 'easy' ? 'badge-green' : q.difficulty === 'medium' ? 'badge-yellow' : 'badge-red'}">${q.difficulty}</span></td>
+          <td>${q.marks}</td>
+          <td>${escapeHtml(q.question_text)}</td>
+          <td><span class="badge ${q.is_active ? 'badge-blue' : 'badge-red'}">${q.is_active ? 'Active' : 'Inactive'}</span></td>
+          <td class="row-actions">
+            <button class="btn-ghost btn-sm" onclick="toggleQuestionActive(${q.question_id}, ${!q.is_active})">${q.is_active ? 'Disable' : 'Enable'}</button>
+            <button class="btn-danger btn-sm" onclick="deleteQuestion(${q.question_id})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function handleCreateQuestion(e) {
+      e.preventDefault();
+      try {
+        const optsRaw = document.getElementById("q-options").value;
+        const options = optsRaw ? optsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
+        await api("/api/questions", {
+          method: "POST",
+          body: JSON.stringify({
+            subject: document.getElementById("q-subject").value,
+            topic: document.getElementById("q-topic").value,
+            marks: Number(document.getElementById("q-marks").value),
+            difficulty: document.getElementById("q-difficulty").value,
+            question_text: document.getElementById("q-text").value,
+            options,
+            answer: document.getElementById("q-answer").value,
+          }),
+        });
+        document.getElementById("q-text").value = "";
+        document.getElementById("q-options").value = "";
+        document.getElementById("q-answer").value = "";
+        showAlert("Question added to bank.", "success");
+        loadQuestions();
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function handleAIGenerate(e) {
+      e.preventDefault();
+      try {
+        const data = await api("/api/questions/ai-generate", {
+          method: "POST",
+          body: JSON.stringify({
+            subject: document.getElementById("ai-subject").value,
+            topic: document.getElementById("ai-topic").value,
+            difficulty: document.getElementById("ai-difficulty").value,
+            marks: Number(document.getElementById("ai-marks").value),
+            count: Number(document.getElementById("ai-count").value),
+            save_to_bank: true,
+          }),
+        });
+        showAlert(`Generated ${data.questions.length} question(s) via ${data.source}.`, "success");
+        loadQuestions();
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function toggleQuestionActive(id, nextState) {
+      await api(`/api/questions/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ is_active: nextState }),
+      });
+      loadQuestions();
+    }
+
+    async function deleteQuestion(id) {
+      await api(`/api/questions/${id}`, { method: "DELETE" });
+      loadQuestions();
+    }
+
+    async function handleGeneratePaper(e) {
+      e.preventDefault();
+      try {
+        const topicsRaw = document.getElementById("gen-topics").value.trim();
+        const topics = topicsRaw ? topicsRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
+        const numQVal = document.getElementById("gen-numq").value.trim();
+        const data = await api("/api/papers/generate", {
+          method: "POST",
+          body: JSON.stringify({
+            title: document.getElementById("gen-title").value,
+            subject: document.getElementById("gen-subject").value,
+            topics,
+            total_marks: Number(document.getElementById("gen-marks").value),
+            difficulty_mix: {
+              easy: Number(document.getElementById("gen-easy").value),
+              medium: Number(document.getElementById("gen-medium").value),
+              hard: Number(document.getElementById("gen-hard").value),
+            },
+            num_questions: numQVal ? Number(numQVal) : null,
+          }),
+        });
+        showAlert(`Draft "${data.paper.title}" generated (${data.paper.total_marks} marks). Review & schedule in Tab 3.`, "success");
+        loadPapers();
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function loadPapers() {
+      const data = await api("/api/papers");
+      const container = document.getElementById("papers-list");
+      if (!data.papers.length) {
+        container.innerHTML = `<div class="card"><p style="color:var(--muted);">No papers generated yet.</p></div>`;
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      container.innerHTML = data.papers.map(p => {
+        const sched = p.schedule;
+        return `
+          <div class="card">
+            <div class="flex-between">
+              <div>
+                <h3>${escapeHtml(p.title)} <span class="badge ${p.status === 'approved' ? 'badge-green' : 'badge-yellow'}">${p.status}</span></h3>
+                <p style="font-size:0.8rem;color:var(--muted);">
+                  Subject: ${escapeHtml(p.subject)} • Total Marks: <strong>${p.total_marks}</strong> • Questions: ${p.questions.length}
+                  ${sched ? ` • Scheduled: <strong>${sched.date} ${sched.start_time}-${sched.end_time}</strong>` : ' • Not scheduled'}
+                </p>
+              </div>
+              <div class="row-actions">
+                ${p.status !== 'approved' ? `<button class="btn-success btn-sm" onclick="approvePaper(${p.paper_id})">Approve</button>` : ''}
+                <a class="btn-ghost btn-sm" style="text-decoration:none;display:inline-block;" href="/api/papers/${p.paper_id}/pdf" target="_blank">Export PDF</a>
+              </div>
+            </div>
+            <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+              ${p.questions.map((q, idx) => `
+                <div style="font-size:0.84rem;margin-bottom:6px;">
+                  <strong>Q${idx + 1} [${q.marks}m | ${q.difficulty}]:</strong> ${escapeHtml(q.question_text)}
+                </div>
+              `).join("")}
+            </div>
+            <form onsubmit="schedulePaper(event, ${p.paper_id})" class="grid-3 mt-3" style="align-items:end;border-top:1px solid var(--border);padding-top:10px;">
+              <div>
+                <label>Date</label>
+                <input id="sched-date-${p.paper_id}" type="date" value="${sched ? sched.date : today}" required />
+              </div>
+              <div>
+                <label>Start Time</label>
+                <input id="sched-start-${p.paper_id}" type="time" value="${sched ? sched.start_time : '09:00'}" required />
+              </div>
+              <div style="display:flex;gap:8px;align-items:end;">
+                <div style="flex:1;">
+                  <label>End Time</label>
+                  <input id="sched-end-${p.paper_id}" type="time" value="${sched ? sched.end_time : '11:00'}" required />
+                </div>
+                <button type="submit" class="btn-primary btn-sm">Schedule &amp; Publish</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approvePaper(paperId) {
+      await api(`/api/papers/${paperId}/approve`, { method: "POST" });
+      showAlert("Paper approved.", "success");
+      loadPapers();
+    }
+
+    async function schedulePaper(e, paperId) {
+      e.preventDefault();
+      try {
+        await api(`/api/papers/${paperId}/schedule`, {
+          method: "POST",
+          body: JSON.stringify({
+            date: document.getElementById(`sched-date-${paperId}`).value,
+            start_time: document.getElementById(`sched-start-${paperId}`).value,
+            end_time: document.getElementById(`sched-end-${paperId}`).value,
+          }),
+        });
+        showAlert("Test scheduled and published for students.", "success");
+        loadPapers();
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    async function runLogicInspector() {
+      const topicVal = document.getElementById("insp-topic").value.trim();
+      const selVal = document.getElementById("insp-selected").value.trim();
+      const selected_ids = selVal ? selVal.split(",").map(s => Number(s.trim())).filter(n => !isNaN(n)) : [];
+      const data = await api("/api/logic/inspect-eligibility", {
+        method: "POST",
+        body: JSON.stringify({
+          topics: topicVal ? [topicVal] : [],
+          selected_ids,
+        }),
+      });
+      const bit = v => v ? `<span class="badge badge-green">1</span>` : `<span class="badge badge-red">0</span>`;
+      document.getElementById("logic-tbody").innerHTML = data.evaluations.map(ev => `
+        <tr>
+          <td>#${ev.question_id}</td>
+          <td>${escapeHtml(ev.topic)}</td>
+          <td>${ev.marks}</td>
+          <td>${bit(ev.is_active)}</td>
+          <td>${bit(ev.matches_subject)}</td>
+          <td>${bit(ev.matches_topic)}</td>
+          <td>${bit(ev.matches_difficulty)}</td>
+          <td>${bit(ev.not_duplicate)}</td>
+          <td>${bit(ev.eligible)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadResults() {
+      const data = await api("/api/results");
+      document.getElementById("teacher-results-tbody").innerHTML = data.results.map(r => `
+        <tr>
+          <td>${escapeHtml(r.student_name)}</td>
+          <td>${escapeHtml(r.student_email)}</td>
+          <td>${escapeHtml(r.paper_title)}</td>
+          <td><strong>${r.score} / ${r.max_marks}</strong></td>
+          <td>${escapeHtml(r.submitted_at)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No submissions yet.</td></tr>`;
+    }
+
+    // --- STUDENT FLOW ---
+    async function loadStudentTests() {
+      const data = await api("/api/student/tests");
+      const container = document.getElementById("student-tests-list");
+      if (!data.tests.length) {
+        container.innerHTML = `<p style="color:var(--muted);">No assessments available yet.</p>`;
+        return;
+      }
+      container.innerHTML = data.tests.map(t => {
+        const st = t.access.status;
+        const badgeCls = st === "open" ? "badge-green" : st === "upcoming" ? "badge-yellow" : st === "submitted" ? "badge-blue" : "badge-red";
+        return `
+          <div class="card" style="background:var(--surface-2);margin-bottom:12px;">
+            <div class="flex-between">
+              <div>
+                <h3>${escapeHtml(t.title)} <span class="badge ${badgeCls}">${st}</span></h3>
+                <p style="font-size:0.82rem;color:var(--muted);">
+                  Subject: ${escapeHtml(t.subject)} • Marks: ${t.total_marks}
+                  ${t.schedule ? ` • Window: ${t.schedule.date} ${t.schedule.start_time}–${t.schedule.end_time}` : ''}
+                </p>
+                <p style="font-size:0.82rem;margin-top:4px;color:${t.access.allowed ? '#34d399' : '#fbbf24'};">
+                  ${escapeHtml(t.access.message)}
+                </p>
+              </div>
+              <div>
+                ${t.access.allowed ? `<button class="btn-primary" onclick="openTest(${t.paper_id})">Start Test</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function openTest(paperId) {
+      try {
+        const data = await api(`/api/student/tests/${paperId}`);
+        activePaperId = paperId;
+        const p = data.paper;
+        document.getElementById("student-tests-panel").classList.add("hidden");
+        document.getElementById("student-attempt-panel").classList.remove("hidden");
+        document.getElementById("attempt-title").textContent = p.title;
+        document.getElementById("attempt-meta").textContent = `${p.subject} • Total Marks: ${p.total_marks}`;
+
+        const form = document.getElementById("attempt-form");
+        form.innerHTML = p.questions.map((q, idx) => `
+          <div class="card" style="background:var(--surface-2);margin-bottom:12px;">
+            <div style="font-weight:600;margin-bottom:6px;">
+              Q${idx + 1}. ${escapeHtml(q.question_text)}
+              <span class="badge badge-blue" style="margin-left:6px;">${q.marks} marks</span>
+            </div>
+            ${q.options.length ? q.options.map(opt => `
+              <label class="option-item">
+                <input type="radio" name="q_${q.question_id}" value="${escapeHtml(opt)}" required />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join("") : `<input type="text" name="q_${q.question_id}" placeholder="Enter your answer..." required />`}
+          </div>
+        `).join("") + `<button type="submit" class="btn-success">Submit Test</button>`;
+      } catch (err) {
+        showAlert(err.message, "error");
+        loadStudentTests();
+      }
+    }
+
+    function closeAttempt() {
+      activePaperId = null;
+      document.getElementById("student-attempt-panel").classList.add("hidden");
+      document.getElementById("student-tests-panel").classList.remove("hidden");
+      loadStudentTests();
+    }
+
+    async function handleSubmitTest(e) {
+      e.preventDefault();
+      if (!activePaperId) return;
+      const formData = new FormData(e.target);
+      const answers = {};
+      for (const [k, v] of formData.entries()) {
+        if (k.startsWith("q_")) {
+          answers[k.slice(2)] = v;
+        }
+      }
+      try {
+        const data = await api(`/api/student/tests/${activePaperId}/submit`, {
+          method: "POST",
+          body: JSON.stringify({ answers }),
+        });
+        showAlert(`Test submitted! Score: ${data.result.score} / ${data.result.max_marks}`, "success");
+        closeAttempt();
+      } catch (err) {
+        showAlert(err.message, "error");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Restore session on load
+    (async () => {
+      try {
+        const data = await api("/api/auth/me");
+        setUser(data.user);
+      } catch {
+        setUser(null);
+      }
+    })();
+  </script>
+</body>
+</html>
